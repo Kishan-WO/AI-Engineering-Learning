@@ -48,5 +48,11 @@ Read in this order: `README.md` (the tasks and what each one gave); `learning/1.
 ## Day 11: RAG I, ingestion, parsing and chunking (`day-11/`)
 Read in this order: `README.md` (the tasks and what each one gave); `learning/1.the-rag-pipeline.md` to `4.ingestion-engineering.md`; then `Notes/01-idempotent-ingestion-explained.md` (it goes with learning note 4). The ingestion pipeline, the build log and the parsing failure catalogue are in `ai-service`, branch `day-11` (`READING-ORDER.md` there).
 
+## Day 12: RAG II, retrieval, grounded generation and citations (`day-12/`)
+Read in this order: `README.md` (the tasks); `learning/1.retrieval-tuning.md` to `5.rag-vs-long-context-vs-fine-tuning.md`; then `Notes/01-ask-events-and-citation-validation-explained.md` (it goes with learning note 3). The `/ask` build is in `ai-service`, branch `day-12`, with its log in `notes/day-12/README.md`.
+
+## Day 13: hybrid search, re-ranking and query transformation (`day-13/`), learning notes
+Read in this order: `README.md` (the tasks, what earlier days give, the points to settle); `learning/1.keyword-search.md` and `2.fusion.md`, then `Notes/01-rrf-worked-example.md`; `learning/3.bi-encoders-vs-cross-encoders.md` and `4.re-rankers.md`, then `Notes/02-two-stage-retrieval-and-latency-budget.md` (the two-stage diagram); then `learning/5.query-transformation.md`. The build is in `ai-service`, branch `day-13`, with its log in `notes/day-13/README.md` (not finished yet); section 6 of `Notes/02` shows what is built.
+
 ## How to run the code of a day
 Days 1, 2, 4 and 9 each have a `pyproject.toml`: in that day's folder run `uv sync`, then run the scripts with `.venv/Scripts/python script.py` (Windows). API keys go in a `.env` file in the day's folder (copy `.env.example`); `.env` is ignored by git.

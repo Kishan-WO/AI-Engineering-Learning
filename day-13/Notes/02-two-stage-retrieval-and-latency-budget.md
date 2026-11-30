@@ -58,7 +58,16 @@ hnsw.ef_search = 40 (default), LIMIT 50                 -> 40 rows
 hnsw.ef_search = 100,          LIMIT 50                 -> 50 rows
 hnsw.ef_search = 40, hnsw.iterative_scan=relaxed_order  -> 50 rows
 ```
-So "top 50" is silently "top 40" with the default setting whenever the index is used. A tenant filter is applied after the index scan, so it can leave even fewer ([pgvector README, filtering](https://github.com/pgvector/pgvector#filtering)). `search_chunks` sets neither setting today. With relaxed order the rows can be slightly out of distance order.
+So "top 50" is silently "top 40" with the default setting whenever the index is used. A tenant filter is applied after the index scan, so it can leave even fewer ([pgvector README, filtering](https://github.com/pgvector/pgvector#filtering)). With relaxed order the rows can be slightly out of distance order. Since Day 10, `search_chunks` sets both (`ef_search = 100`, `iterative_scan = relaxed_order`) and sorts the results again by score.
+
+**One run of `/ask` on Day 12** (2026-11-30, three questions, `gemini-3.1-flash-lite`, so **not** a p95):
+| What | Time |
+|---|---|
+| Rewriting a follow-up (one model call) | 6.5 s |
+| The answer's model call, in the three questions | 37.2 s, 2.5 s, and 0.8 s after a failed attempt of 10.2 s (overloaded) |
+| First text of the answer, as the client saw it | 38.3 s, 9.6 s, 11.7 s |
+
+In that run the model calls took most of the time. A re-ranker budget of +300 ms is about one added stage, and a model call that varies by seconds would hide it in a total, so I time each stage on its own.
 
 The user waits for everything before the first token. The re-ranker budget (the plan's example: +300 ms p95) is about the **added** time of that one stage.
 
@@ -84,3 +93,62 @@ Each fallback is a line in the log, so Day 15's dashboard can show how often it 
 
 ## 5. What to log for task 6
 For the final top chunk of every query: the vector rank (or none), the keyword rank (or none), the fused rank, and the re-ranked rank. "Found by vector only / keyword only / both" is then a simple count over the 25 queries, and the exact-code queries should show the keyword list at work.
+
+## 6. What I actually built (Day 13)
+Sections 1 to 5 are the **plan** I wrote before building. This is what the code does now.
+
+### The diagram, as built
+```
+                      question  (POST /search or POST /ask)
+                                   |
+        /ask with chat history only: rewrite the follow-up to stand alone   <- 1 model call
+                                   |
+        [ query rewriting / multi-query: Day 13 task 3, NOT BUILT YET ]
+                                   |
+                     embed the question (Jina)
+                                   |
+             mode "vector" (default)        mode "hybrid"
+             |                              |
+             |                    +---------+-----------------+
+             |                    |                           |
+             |              vector search               keyword search
+             |              (pgvector or Qdrant)        (PostgreSQL full text)
+             |              up to 50                    up to 50
+             |              tenant filter in query      tenant filter in query
+             |                    |   one after the other     |
+             |                    +---------+-----------------+
+             |                              |
+             |                    RRF by position (k = 60)
+             |                              |
+             +--------------+---------------+
+                            |
+              commit the database session
+                            |
+        RERANKER = none (default) ------> keep the first `limit`
+        RERANKER = cohere --------------> 50 candidates -> Cohere -> best `limit`
+                            |             error, bad answer, over 3 s -> the search's order
+        RERANKER = bge -----+-----------> 503 (not built)
+                            |
+        /search: return the results          /ask: numbered sources -> grounded prompt -> stream
+```
+- **How many are searched:** without a re-ranker only `limit` come out of the search (in hybrid, each of the two lists is still up to 50). With one, `RERANK_CANDIDATES` (50) come out, or `limit` if more.
+- **`limit`:** 5 by default; at most 50 for `/search` and 20 for `/ask`.
+- **`mode`** is chosen per request; without it, `SEARCH_MODE`.
+- **`threshold`** (a cosine similarity) works with vector search only; with hybrid, `/search` refuses it (422).
+- **Keyword matching:** English configuration, any word of the question, the parts of a code name kept together, dots read as spaces, a GIN index on that expression.
+
+### What differs from the plan above
+| In sections 1 to 5 | As built |
+|---|---|
+| keyword search fails: continue with the vector list | **not built:** the request fails |
+| vector search fails: continue with the keyword list | **not built:** the request fails (also when the question cannot be embedded) |
+| query transformation fails: use the original query | planned with task 3 (the follow-up rewrite of Day 12 already does this) |
+| re-ranker fails: keep the search order, log it | **built** |
+| remove duplicates / cap per section | **not built** |
+| log which search found the top result (task 6) | the combined hits know it (`found_by`), but **nothing logs it yet** |
+| time of each stage (task 5) | **not measured yet** |
+
+### What I measured so far
+- **Hybrid against vector, 5 exact-name questions** (one run, task 4): hybrid ranked the first answer chunk one place higher on 2, the same on 3; both had all 5 in the top 5. A small gain on questions vector search already handled well.
+- **A consequence of RRF with these numbers:** a chunk found by both searches ranks above any chunk found by only one (2/110 is more than 1/61). So an answer that only the keyword search finds reaches the top 5 only when fewer than 5 chunks are in both lists.
+- **Cohere:** one request with three made-up sentences took 659 ms. That is **not** a latency result for my chunks; the +300 ms budget is neither set nor tested.
