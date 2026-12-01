@@ -54,5 +54,8 @@ Read in this order: `README.md` (the tasks); `learning/1.retrieval-tuning.md` to
 ## Day 13: hybrid search, re-ranking and query transformation (`day-13/`), learning notes
 Read in this order: `README.md` (the tasks, what earlier days give, the points to settle); `learning/1.keyword-search.md` and `2.fusion.md`, then `Notes/01-rrf-worked-example.md`; `learning/3.bi-encoders-vs-cross-encoders.md` and `4.re-rankers.md`, then `Notes/02-two-stage-retrieval-and-latency-budget.md` (the two-stage diagram), `Notes/03-what-a-re-ranker-ranks.md` and `Notes/04-re-ranker-rules.md`; then `learning/5.query-transformation.md`. The build is in `ai-service`, branch `day-13`: read `READING-ORDER.md` there (what was built and the test results are in `notes/day-13/`).
 
+## Day 14: RAG evaluation (`day-14/`), learning notes
+Read in this order: `README.md` (the tasks, what earlier days give, the points to settle); `learning/1.golden-dataset.md`; `learning/2.retrieval-metrics.md`, then `Notes/01-retrieval-metrics-worked-example.md`; `learning/3.generation-metrics.md`; `learning/4.llm-as-judge.md`, then `Notes/02-judge-failure-modes.md` (the day's required note). The Day 14 build has not started.
+
 ## How to run the code of a day
 Days 1, 2, 4 and 9 each have a `pyproject.toml`: in that day's folder run `uv sync`, then run the scripts with `.venv/Scripts/python script.py` (Windows). API keys go in a `.env` file in the day's folder (copy `.env.example`); `.env` is ignored by git.
