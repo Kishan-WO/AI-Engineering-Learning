@@ -28,6 +28,8 @@ Explanations that go with the learning notes, numbered in reading order:
 |---|---|---|
 | `01-rrf-worked-example.md` | `learning/2.fusion.md` | one RRF calculation by hand with real numbers, the effect of `k`, ties, and what RRF cannot see |
 | `02-two-stage-retrieval-and-latency-budget.md` | `learning/3` and `learning/4` | the two-stage diagram (the day's required note), where each stage's time goes, and how to measure a p95 honestly |
+| `03-what-a-re-ranker-ranks.md` | `learning/3` and `learning/4` | what the re-ranker orders, what it reads and what its score means |
+| `04-re-ranker-rules.md` | `learning/4` | the rules compared with embeddings, the rules in my app and the provider limits |
 
 ## Tasks (from the plan, not started)
 The learning notes cover every "Learn" section of the plan.
