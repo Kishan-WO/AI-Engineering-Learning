@@ -2,7 +2,7 @@
 
 **Build target (from the plan):** a golden dataset, a runner for retrieval and generation metrics, a calibrated LLM judge, and a comparison of four configurations.
 
-These are the learning notes, written before the build. No Day 14 code exists yet.
+These are the learning notes, written **before** the build. The build is in `ai-service`, branch `day-14`: read its `READING-ORDER.md`, then `notes/day-14/feature-development.md` (what exists) and `notes/day-14/testing-results.md` (the numbers and conclusions). Where a note below describes the project, the build's log is the newer one. The tables under "What earlier days give me" and "Points to settle" describe the state **before** the build.
 
 ## Layout
 ```
