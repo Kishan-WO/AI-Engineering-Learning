@@ -2,7 +2,7 @@
 
 **Build target (from the plan):** end-to-end tracing, plus a cost and latency dashboard.
 
-These are the learning notes, written before the build. No Day 15 code exists yet. The plan's work blocks: learn 2.5 h, build 5 h (Langfuse instrumentation, dashboard, debug drill), notes 0.5 h (debugging runbook).
+The learning notes were written before the build. **The build was done on 2 and 3 December 2026** in `ai-service` (branch `day-15`): its log is `notes/day-15/README.md`, and the runbook's section 8 holds what the build and the first drill corrected. The plan's work blocks: learn 2.5 h, build 5 h (Langfuse instrumentation, dashboard, debug drill), notes 0.5 h (debugging runbook).
 
 ## Layout
 ```

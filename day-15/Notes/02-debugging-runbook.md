@@ -1,6 +1,6 @@
 # Debugging runbook: from a bad answer to its root cause
 
-Goes with `learning/1` and `learning/3`. **This is the day's required note.** It is written before the build, from what my app records now and what the build is meant to add. After the debug drill I correct it with what the traces could and could not tell me.
+Goes with `learning/1` and `learning/3`. **This is the day's required note.** Sections 1 to 7 were written before the build; **section 8 corrects them after the build and the first drill** (3 December 2026). Where they differ, section 8 is right. It is written before the build, from what my app records now and what the build is meant to add. After the debug drill I correct it with what the traces could and could not tell me.
 
 **The rule of the drill:** use only the trace. If the trace cannot answer a question below, write the question down: the trace is missing a field.
 
@@ -83,3 +83,49 @@ I fill this in for the first drill and correct this runbook from it: a runbook t
 - Look at **three** similar bad requests before I call a cause general. One trace can be bad luck.
 - A fix is not done until its golden item **passes** and the other items **still pass**.
 - Never copy a user's text into a note or a test without removing personal data.
+
+## 8. After the build and the first drill
+
+### How to open a trace
+Langfuse on my PC: `http://localhost:3001`, then Tracing, or the link `.../project/<project id>/traces/<trace id>`. From a **request id** (the `X-Request-ID` header): the root step `POST /api/v1/ask` has it in its metadata. Reading by code: only `GET /api/public/v2/observations` works in server 4.91 (the old `/api/public/traces` gives 404).
+
+### What a trace of `/ask` holds now
+| Step | What to read there |
+|---|---|
+| `POST /api/v1/ask` | status code, duration, request id, tenant; the user id; level ERROR for a status of 500 or more |
+| `embedding` | the text that was embedded, the model |
+| `retrieval` | the query, the query that is re-ranked, the mode; **chunk ids, `chunk_index`, scores**; for the top chunk `found_by`, `vector_rank`, `keyword_rank`, `rank_before_rerank` |
+| `rerank` | `reranker`, `reranked` (false with a re-ranker named means it failed open) |
+| `llm stream` / `llm generate` | the messages sent (with the sources and their **titles**), the answer, tokens, cost, prompt version, first-token time; one step **for each attempt**, a failed one with level ERROR and the kind of error |
+| score `refusal` | True when the answer is exactly the refusal sentence |
+
+`/chat` and `/extract` have the root and the model steps only (I have not run them live yet).
+
+### The order that worked
+1. Result and time: status, retries, which step took the time.
+2. **Was the refusal or the answer fair for what the model received?** Read the sources in the model step's input.
+3. If the model did not get what it needed: which **documents** came back, and **which piece** of each (`chunk_index`, the first line of the source).
+4. Only then: scores, which search found the top chunk, ranks.
+
+### The first drill, filled in
+| Field | |
+|---|---|
+| who picked the trace | it was given to me: a known miss among my real requests (L1) |
+| trace id | `b9c141cd9c5a261c670155fdd0450c05` |
+| what the user saw | "I don't know based on the provided documents." for "How do I define a path parameter in FastAPI?" |
+| ruled out | G (no error, one model call, 2.59 s in all); C (`reranker: none`, nothing to fail); E (no source explains the syntax, so the refusal was fair) |
+| root cause | **A, retrieval miss**, of a special kind: the right page, the wrong piece (chunk 17, "OpenAPI support") |
+| evidence | `chunk_index` 17 on the first item of `retrieval`; the source "Path Parameters" in the model input does not explain how to declare one |
+| what the trace could not answer | whether a better chunk **exists**: I confirmed outside the trace that the answer is in chunk 0 of that page; which documents came back, without opening the model input |
+| fix to try | page title and section path in each chunk's embedded text, or add the page's opening chunk; measured by recall@5 on the development questions |
+| golden item | L1 already exists; five similar failures became `F01` to `F05` |
+| time from trace id to root cause | not measured |
+
+**Who did what:** I read the trace and did the first two rounds (the answer, the five sources, scores and times, that the refusal was fair). The root-cause sentence and the fix were drafted for me. Next drill: I write the sentence first.
+
+### Corrections to the sections above
+- Section 5: ten chunk ids are not logged; the trace holds the chunks that are **returned** (5), not all candidates. The prompt **is** in the trace now.
+- Section 2, step 4 ("is it among the ten?") cannot be answered from the trace alone: it needs a wider search or the corpus.
+- **A missing field to add:** the title and `chunk_index` of each chunk on the `retrieval` step.
+- **Check a dashboard against another source.** A chart with a breakdown on the boolean score view showed 5 or 2 scores when there were 9.
+- A slow request is not the search until the steps say so: my two requests of about 64 s were a **60 s model timeout** followed by a retry.
