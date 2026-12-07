@@ -19,6 +19,15 @@ day-16/
 | `3.tool-choice-and-parallel-calls.md` | Tool-choice control | `auto`, required, one named tool, none; running calls together; measuring selection |
 | `4.errors-validation-and-security.md` | Error feedback and validation | Pydantic checks, readable errors, timeouts, maximum rounds, dangerous arguments |
 
+## Notes (`Notes/`)
+| Note | Goes with | What it covers |
+|---|---|---|
+| `01-arguments-the-model-must-never-choose.md` | `learning/2`, section 4 | trusted context from the login, how my registry does it, a real refused call, and arguments that are still dangerous |
+| `02-tool-design-quick-check.md` | `learning/2` | answers to its four quick-check questions |
+| `03-tool-choice.md` | `learning/3`, section 1 | what the four `tool_choice` settings mean, and which ones my code uses |
+| `04-how-to-make-a-decorator.md` | `learning/2`, section 3 | decorators step by step with real output, and my registry's `tool` method line by line |
+| `05-openai-tool-message-functions.md` | `learning/1`, sections 4 to 6 | which of the four translation functions runs when, through two rounds of one question |
+
 ## Tasks (from the plan, not started)
 | Task | What |
 |---|---|
