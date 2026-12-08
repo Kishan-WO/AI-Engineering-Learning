@@ -27,6 +27,7 @@ day-16/
 | `03-tool-choice.md` | `learning/3`, section 1 | what the four `tool_choice` settings mean, and which ones my code uses |
 | `04-how-to-make-a-decorator.md` | `learning/2`, section 3 | decorators step by step with real output, and my registry's `tool` method line by line |
 | `05-openai-tool-message-functions.md` | `learning/1`, sections 4 to 6 | which of the four translation functions runs when, through two rounds of one question |
+| `06-chat-tool-loop.md` | `learning/1` | how the tool loop of `/chat` works, what stops it, failures, and what it does not do yet |
 
 ## Tasks (from the plan, not started)
 | Task | What |
