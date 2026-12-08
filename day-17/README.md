@@ -2,7 +2,7 @@
 
 **Build target (from the plan):** an MCP server wrapping document search, and a minimal MCP client. Learn 2.5 h, build 5 h, notes 0.5 h (MCP against plain tool calling).
 
-These notes were written **before** the build, from the plan and the official MCP pages read on 7 Dec 2026. I have not run any MCP code yet.
+The two `learning/` notes and `Notes/01` and `Notes/02` were written **before** the build, from the plan and the official MCP pages read on 7 Dec 2026. The later notes come from building it.
 
 | Note | What it covers |
 |---|---|
@@ -19,14 +19,20 @@ These notes were written **before** the build, from the plan and the official MC
 | `Notes/09-connecting-the-mcp-inspector.md` | how I connected the Inspector: Node update, settings file, checks and the timeout problem |
 | `Notes/10-connecting-claude-code-over-stdio.md` | how I connected Claude Code, what the model called and what I noticed |
 | `Notes/11-mcp-over-http-with-a-token.md` | the HTTP server: a token per user, how to run it, tests and limits |
+| `Notes/12-mcp-tools-line-by-line.md` | `mcp_tools.py` of task 6, every line: the connection, the four methods and the errors |
+| `Notes/13-connecting-chat-to-the-mcp-server.md` | task 6 step by step: the adapter, the interface, the switch, and one request from start to end |
+| `Notes/14-mcp-vs-plain-tool-calling.md` | the difference, a comparison from my project, and when to use which |
 
-## Tasks (from the plan, not started)
-1. An MCP server in Python with `search_docs` and `get_document` tools, a `docs://{doc_id}` resource and a `summarise_topic` prompt.
-2. Run it over stdio and connect a real MCP client (a desktop AI app or an IDE).
-3. Test with the MCP Inspector.
-4. Serve it over Streamable HTTP, protected by a key or token, reusing `ai-service` tenant login.
-5. A minimal MCP client in Python: connect, list tools, call a tool, read a resource, without a framework.
-6. Make `/chat` use my MCP server as its tool source instead of the Day 16 registry.
+## Tasks (from the plan)
+| # | Task | State on 8 Dec 2026 | Note |
+|---|---|---|---|
+| 1 | An MCP server with `search_docs` and `get_document` tools, a `docs://{doc_id}` resource and a `summarise_topic` prompt | done | 04, 05 |
+| 2 | Run it over stdio and connect a real MCP client | done, with Claude Code | 10 |
+| 3 | Test with the MCP Inspector | done | 09 |
+| 4 | Serve it over Streamable HTTP, protected by a token, reusing the `ai-service` tenant login | done | 11 |
+| 5 | A minimal MCP client in Python, without a framework | done, over stdio | 06, 07, 08 |
+| 6 | `/chat` uses my MCP server as its tool source | done behind `CHAT_TOOLS_SOURCE=mcp`, for the two document tools (commit `65d7b80`) | 12, 13 |
+| notes | MCP against plain tool calling | done | 14 |
 
 ## Check these before building
 | Point | Detail |
