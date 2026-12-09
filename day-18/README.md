@@ -13,6 +13,7 @@ The `learning/` notes were written **before** the build. The `Notes/` files come
 | `Notes/01-agent-against-plain-rag.md` | task 3 | 10 multi-step tasks (4 runs) and 43 golden dev questions: correctness, cost, time and what went wrong |
 | `Notes/02-langgraph-against-plain-agent.md` | task 4 | the agent as a graph: same behaviour, code size, traceback depth, overhead |
 | `Notes/03-chain-or-agent-checklist.md` | the day's note | a checklist for choosing a chain or an agent, from my numbers |
+| `Notes/04-agent-tools-line-by-line.md` | task 5, step 1 | `agent_tools.py` block by block: two registries, one view for the agent, `needs_approval` |
 
 ## Tasks (from the plan)
 | # | Task | State on 9 Dec 2026 | Note |
