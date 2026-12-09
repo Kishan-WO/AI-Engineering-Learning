@@ -2,7 +2,7 @@
 
 **Build target (from the plan):** a hand-written agent with hard limits, rebuilt in LangGraph with a human approval step.
 
-These are the learning notes, written **before** the build. Learn 2.5 h, build 5 h, notes 0.5 h (a "chain or agent?" checklist).
+The `learning/` notes were written **before** the build. The `Notes/` files come from the build. Learn 2.5 h, build 5 h, notes 0.5 h (a "chain or agent?" checklist).
 
 | Note | Plan block | What it covers |
 |---|---|---|
@@ -10,27 +10,35 @@ These are the learning notes, written **before** the build. Learn 2.5 h, build 5
 | `learning/2.stopping-and-testing.md` | Stopping conditions and testing | limits, loop detection, partial results, testing the path an agent takes |
 | `learning/3.frameworks-and-multi-agent.md` | Frameworks and multi-agent | LangGraph, other SDKs by name, supervisor and hand-off |
 | `learning/4.human-in-the-loop-and-ux.md` | Human-in-the-loop and agent UX | approval, pause, save, resume, streaming steps, cancelling |
+| `Notes/01-agent-against-plain-rag.md` | task 3 | 10 multi-step tasks (4 runs) and 43 golden dev questions: correctness, cost, time and what went wrong |
+| `Notes/02-langgraph-against-plain-agent.md` | task 4 | the agent as a graph: same behaviour, code size, traceback depth, overhead |
+| `Notes/03-chain-or-agent-checklist.md` | the day's note | a checklist for choosing a chain or an agent, from my numbers |
 
-## Tasks (from the plan, not started)
-1. A ReAct-style agent from scratch on my MCP or tool registry: it decides when to search, when to search again with another query and when to answer.
-2. Hard limits on steps, cost and time, and loop detection. Try to make it loop and see it stop with a clear message.
-3. 10 multi-step tasks with known good paths: success rate, steps and cost; compare with plain RAG on the golden set.
-4. Rebuild it in LangGraph: compare code size, debugging and traces.
-5. A risky tool (such as `create_ticket` on a fake system) behind a human approval, with `POST /agent/{run_id}/approve`.
-6. Stream the agent's steps to the client over SSE.
+## Tasks (from the plan)
+| # | Task | State on 9 Dec 2026 | Note |
+|---|---|---|---|
+| 1 | A ReAct agent from scratch on my tool registry | done | |
+| 2 | Hard limits on steps, cost and time, and loop detection | done; a real try showed a stop at each limit | |
+| 3 | 10 multi-step tasks, compared with plain RAG on the golden set | done: agent 8.5 of 10 against 7 of 10 (4 runs); on 43 golden dev questions 34 against 32 | 01 |
+| 4 | Rebuild it in LangGraph: code size, debugging, traces | done, except the Langfuse trace comparison | 02 |
+| 5 | A risky tool behind a human approval, with `POST /agent/{run_id}/approve` | not started | |
+| 6 | Stream the agent's steps over SSE | not started | |
+| notes | A "chain or agent?" checklist | done | 03 |
 
 ## What earlier days already give me
 | From | What I can use |
 |---|---|
 | Day 8 | `router_graph.py`: LangGraph state, nodes, conditional edges and a pause test; my measured cost of the framework |
 | Day 16 | the tool registry and loop: at most `CHAT_TOOL_MAX_ROUNDS` (4) rounds and 5 calls per round |
-| Day 17 | an MCP server as a tool source (being built) |
+| Day 17 | an MCP server as a tool source (finished; the agent here uses the local registry) |
 | Days 6, 15 | cost per call, traces |
 | Day 14 | the golden set and the judge |
 
-## What is missing today
-- The tool loop limits **rounds**, but has no limit on **cost** or **time** for the whole run, and no loop detection.
-- Saved state that survives a restart: LangGraph's `InMemorySaver` is memory only, and no database checkpointer is in my project.
+## What was missing when I started (before the build)
+- The tool loop limited **rounds**, but had no limit on **cost** or **time** for the whole run, and no loop detection. The agent now has both.
+- Saved state that survives a restart: LangGraph's `InMemorySaver` is memory only, and no database checkpointer is in my project. This is still true.
 
-## Day 17 is not finished
-Day 17's build is at step 1. Day 18 task 1 builds on its tools, though the Day 16 registry also works.
+## Things found while measuring (see note 01)
+- The agent answered **without searching** on 23 of 43 golden questions.
+- `search_docs` cuts every chunk at 800 characters, so one task (A10) could not be answered: the key sentences were past the cut.
+- Loop detection does not catch reworded queries.
