@@ -14,6 +14,7 @@ The `learning/` notes were written **before** the build. The `Notes/` files come
 | `Notes/02-langgraph-against-plain-agent.md` | task 4 | the agent as a graph: same behaviour, code size, traceback depth, overhead |
 | `Notes/03-chain-or-agent-checklist.md` | the day's note | a checklist for choosing a chain or an agent, from my numbers |
 | `Notes/04-agent-tools-line-by-line.md` | task 5, step 1 | `agent_tools.py` block by block: two registries, one view for the agent, `needs_approval` |
+| `Notes/05-human-approval-for-risky-tools.md` | task 5 | the pause, the routes, the safety choices, tests and a real try with the model |
 
 ## Tasks (from the plan)
 | # | Task | State on 9 Dec 2026 | Note |
@@ -22,7 +23,7 @@ The `learning/` notes were written **before** the build. The `Notes/` files come
 | 2 | Hard limits on steps, cost and time, and loop detection | done; a real try showed a stop at each limit | |
 | 3 | 10 multi-step tasks, compared with plain RAG on the golden set | done: agent 8.5 of 10 against 7 of 10 (4 runs); on 43 golden dev questions 34 against 32 | 01 |
 | 4 | Rebuild it in LangGraph: code size, debugging, traces | done, except the Langfuse trace comparison | 02 |
-| 5 | A risky tool behind a human approval, with `POST /agent/{run_id}/approve` | not started | |
+| 5 | A risky tool behind a human approval, with `POST /agent/{run_id}/approve` | done: tried with the real model (ticket made once after a yes, none after a no); state is in memory only | 04, 05 |
 | 6 | Stream the agent's steps over SSE | not started | |
 | notes | A "chain or agent?" checklist | done | 03 |
 
