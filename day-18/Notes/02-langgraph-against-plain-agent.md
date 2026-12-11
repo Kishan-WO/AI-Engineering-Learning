@@ -65,9 +65,60 @@ Nothing was added to my code for this. `get_graph().draw_mermaid()` also draws t
 
 For this loop alone the plain agent is smaller and easier to debug. The graph earns its cost when the flow gets a pause for approval (task 5) and a stream of steps (task 6).
 
-## 7. Not done
-- **Traces in Langfuse.** I did not compare them, and I have not looked at a trace of either version. I expect each model call to be traced as before, because the nodes call my own client, and I expect LangGraph to add no spans of its own, but I have not checked.
-- One real run of the graph only; not repeated.
+## 7. Traces in Langfuse (checked on 11 Dec 2026)
+The same CORS question once through each agent, with the real model.
+
+Both traces have **the same tree**:
+```text
+agent-plain / agent-langgraph
+├── llm generate      (the model asks to search)
+├── embedding
+├── retrieval
+│   └── rerank
+└── llm generate      (the model writes the answer)
+```
+
+| | Plain agent | Graph |
+|---|---|---|
+| steps in the tree | the same | the same: LangGraph added none of its own |
+| total time | 7.26 s | 11.88 s |
+| model calls | 3.49 s + 2.43 s | 5.04 s + 6.04 s |
+| embedding + retrieval | 1.18 s | 0.77 s |
+| cost | about $0.0011 | about $0.0011 |
+| tokens | about 3k | about 3k |
+
+- The graph run was slower because **the model** was slower that time. The listed steps add up to almost the whole total in both (the rest is 0.16 s and 0.03 s), so the framework is not what cost the seconds. One run each, so the times say nothing about which is faster.
+- **Trace quality is the same**, because the spans come from my own client and search code, not from the framework.
+- A gap in both: there is **no span for the tool itself**. I see `embedding` and `retrieval`, but not the name `search_docs` or a step number. A tool that does not search would not show in the tree at all.
+
+### Five runs each
+One run says little about time, so I ran the same question **5 times through each**, taking turns and changing who went first.
+
+| Round | Plain | Graph |
+|---|---|---|
+| 1 | 13.3 s | 20.3 s |
+| 2 | 10.2 s | 11.2 s |
+| 3 | 13.5 s | 8.0 s |
+| 4 | 10.0 s | 13.0 s |
+| 5 | 16.4 s | 10.1 s |
+
+| Average of 5 | Plain | Graph |
+|---|---|---|
+| total time | 12.68 s | 12.51 s |
+| median time | 13.33 s | 11.19 s |
+| waiting for the model | 11.74 s | 11.61 s |
+| everything else (search and code) | 0.94 s | 0.90 s |
+| model calls | 2 | 2 |
+| tokens | 2883 | 2878 |
+| cost | $0.00111 | $0.00110 |
+
+- On average they are **the same**: 0.17 s apart, while single runs of one agent differ by up to 12 s.
+- About **93%** of the time is waiting for the model. The choice of agent cannot change that.
+- All 10 runs answered.
+
+## 8. Not done
+- One real run of the graph on the 10 tasks; not repeated.
+- The five runs used one question only.
 
 ## Quick check
 1. Why does a timeout around the whole graph lose the state?

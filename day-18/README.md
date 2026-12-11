@@ -26,7 +26,7 @@ The `learning/` notes were written **before** the build. The `Notes/` files come
 | 1 | A ReAct agent from scratch on my tool registry | done | |
 | 2 | Hard limits on steps, cost and time, and loop detection | done; a real try showed a stop at each limit | |
 | 3 | 10 multi-step tasks, compared with plain RAG on the golden set | done: agent 8.5 of 10 against 7 of 10 (4 runs); on 43 golden dev questions 34 against 32 | 01 |
-| 4 | Rebuild it in LangGraph: code size, debugging, traces | done, except the Langfuse trace comparison | 02 |
+| 4 | Rebuild it in LangGraph: code size, debugging, traces | done: traces compared on 11 Dec, the same tree in both | 02 |
 | 5 | A risky tool behind a human approval, with `POST /agent/{run_id}/approve` | done: tried with the real model (ticket made once after a yes, none after a no); state is in memory only | 04, 05 |
 | 6 | Stream the agent's steps over SSE | done: tried with the real model (events arrive step by step; one ticket after a yes) | 08 |
 | notes | A "chain or agent?" checklist | done | 03 |
